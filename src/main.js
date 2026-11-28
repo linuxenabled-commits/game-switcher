@@ -766,7 +766,7 @@ app.whenReady().then(async () => {
   setInterval(wellbeingTick, 60000);
   const first = launchArg(process.argv);
   if (first) launchGame(first);
-  log.log('ready', state.games.length, 'games');
+  log.log('ready v' + app.getVersion(), state.games.length, 'games');
   if (SNAP_DIR) await snapshotMode();
 });
 
