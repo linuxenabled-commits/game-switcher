@@ -18,6 +18,7 @@ if (SNAP_DIR) app.setPath('userData', path.join(SNAP_DIR, 'ud'));
 else if (portableDir) app.setPath('userData', path.join(portableDir, 'GameSwitcherData'));
 
 if (!app.requestSingleInstanceLock()) { app.quit(); return; }
+for (const s of [process.stdout, process.stderr]) if (s && s.on) s.on('error', () => { /* broken pipe when launched by the installer */ });
 process.on('uncaughtException', e => log.log('uncaught', e));
 process.on('unhandledRejection', e => log.log('unhandled', e));
 
@@ -768,6 +769,9 @@ app.whenReady().then(async () => {
   if (first) launchGame(first);
   log.log('ready v' + app.getVersion(), state.games.length, 'games');
   if (SNAP_DIR) await snapshotMode();
+}).catch(e => {
+  log.log('startup failed', e);
+  if (mainWin && !mainWin.isDestroyed() && !process.argv.includes('--hidden')) mainWin.show();
 });
 
 async function snapshotMode() { // dev-only screenshot helper

@@ -10,7 +10,7 @@ function init(dir) {
 function log(...args) {
   const text = args.map(a => (a instanceof Error ? a.stack : typeof a === 'string' ? a : JSON.stringify(a))).join(' ');
   const line = `[${new Date().toISOString()}] ${text}`;
-  console.log(line);
+  try { console.log(line); } catch { /* no console when relaunched by the updater/installer */ }
   if (file) { try { fs.appendFileSync(file, line + '\n'); } catch { /* ignore */ } }
 }
 function tail(n = 60) {
