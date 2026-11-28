@@ -1,0 +1,1 @@
+require('../src/scanner').scanAll({}).then(r => { const by = {}; r.games.forEach(g => (by[g.source] = by[g.source] || []).push(g.name)); for (const [k, v] of Object.entries(by)) console.log(k, v.length, v.slice(0, 4).join(' | ')); console.log('steamRoot', r.steamRoot, 'watch', r.watchDirs.length); });

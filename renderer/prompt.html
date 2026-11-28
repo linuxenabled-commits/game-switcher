@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
+<title>Switch game</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  html, body { height: 100%; background: transparent; }
+  body { padding: 12px; }
+  .card { height: 100%; border-radius: 20px; padding: 22px 26px 18px; display: flex; flex-direction: column; background: linear-gradient(180deg, #181c2e, #0f121c); border: 1px solid rgba(255,255,255,.12); box-shadow: 0 20px 60px rgba(0,0,0,.65); animation: pop .18s ease-out; -webkit-app-region: drag; color: #eef0f7; }
+  @keyframes pop { from { opacity: 0; transform: scale(.96); } }
+  .eyebrow { font-size: 11px; letter-spacing: .12em; font-weight: 700; color: var(--accent2); text-transform: uppercase; }
+  h1 { font-size: 19px; margin: 6px 0 6px; line-height: 1.25; }
+  h1 span { background: var(--grad); -webkit-background-clip: text; color: transparent; }
+  p { color: #8b91a7; line-height: 1.45; font-size: 13.5px; }
+  p b { color: #eef0f7; }
+  .btns { margin-top: auto; display: grid; gap: 8px; -webkit-app-region: no-drag; }
+  .btns .btn { padding: 10px 14px; font-weight: 600; text-align: center; color: #eef0f7; background: #1a1e2d; }
+  .btns .close { background: rgba(255,93,115,.14); border: 1px solid rgba(255,93,115,.35); color: #ff8a9a; }
+  .btns .close:hover { background: rgba(255,93,115,.26); }
+  .btns .btn.primary { background: var(--grad); color: #fff; border: 0; }
+  .btns .sus { background: rgba(25,195,255,.1); border: 1px solid rgba(25,195,255,.3); color: #6fd8ff; }
+  .btns small { display: block; font-weight: 400; opacity: .75; font-size: 11.5px; margin-top: 1px; }
+  .foot { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; -webkit-app-region: no-drag; font-size: 12px; color: #8b91a7; }
+  .foot label { display: flex; align-items: center; gap: 7px; cursor: pointer; }
+  .foot .cancel { color: #8b91a7; padding: 4px 8px; border-radius: 7px; }
+  .foot .cancel:hover { color: #fff; background: rgba(255,255,255,.07); }
+  #cd { color: #ff8a9a; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="eyebrow">Switching games</div>
+  <h1>Launch <span id="next"></span>?</h1>
+  <p><b id="prev"></b> is still running. What should happen to it?<span id="cd"></span></p>
+  <div class="btns">
+    <button class="btn close" id="close"></button>
+    <button class="btn sus" id="suspend"></button>
+    <button class="btn primary" id="keep"></button>
+  </div>
+  <div class="foot">
+    <label><input type="checkbox" id="rem"> <span id="remLbl"></span></label>
+    <button class="cancel" id="cancel">Cancel</button>
+  </div>
+</div>
+<script src="common.js"></script>
+<script>
+  const q = new URLSearchParams(location.search);
+  const id = q.get('id'), prev = q.get('prev'), next = q.get('next'), secs = Number(q.get('secs') || 0);
+  const $ = i => document.getElementById(i);
+  $('next').textContent = next; $('prev').textContent = prev;
+  $('close').textContent = 'Close ' + prev;
+  $('suspend').innerHTML = ''; $('suspend').append('Suspend ' + prev, Object.assign(document.createElement('small'), { textContent: 'Freeze it to free CPU/GPU — resume any time' }));
+  $('keep').textContent = 'Keep ' + prev + ' open';
+  $('remLbl').textContent = 'Always do this for ' + prev;
+  let timer;
+  const done = c => { clearInterval(timer); api.send('prompt:result', { id, choice: c, remember: $('rem').checked }); };
+  $('close').onclick = () => done('close'); $('suspend').onclick = () => done('suspend'); $('keep').onclick = () => done('keep'); $('cancel').onclick = () => done('cancel');
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') done('cancel'); });
+  $('keep').focus();
+  if (secs > 0) {
+    let left = secs;
+    const tick = () => { $('cd').textContent = ` Closing it in ${left}s…`; if (left-- <= 0) done('close'); };
+    tick(); timer = setInterval(tick, 1000);
+    document.addEventListener('mousedown', () => { clearInterval(timer); $('cd').textContent = ''; }, { once: true });
+  }
+</script>
+</body>
+</html>

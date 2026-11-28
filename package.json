@@ -1,0 +1,65 @@
+{
+  "name": "game-switcher",
+  "version": "1.1.0",
+  "description": "Tray + library app that hosts your Steam and Epic games and switches between them",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "icon": "node tools/make-icon.js",
+    "scan": "node tools/scan-test.js",
+    "dist": "electron-builder --win nsis",
+    "release": "electron-builder --win nsis --publish always"
+  },
+  "build": {
+    "appId": "local.gameswitcher",
+    "productName": "Game Switcher",
+    "files": [
+      "src/**",
+      "renderer/**",
+      "assets/**"
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "linuxenabled-commits",
+        "repo": "game-switcher",
+        "releaseType": "release"
+      }
+    ],
+    "win": {
+      "icon": "assets/icon.png",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "runAfterFinish": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Game Switcher",
+      "artifactName": "Game-Switcher-Setup-${version}.exe",
+      "deleteAppDataOnUninstall": false
+    }
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "dependencies": {
+    "@xhayper/discord-rpc": "^1.5.1",
+    "electron-updater": "^6.8.11"
+  },
+  "author": "linuxenabled-commits",
+  "homepage": "https://github.com/linuxenabled-commits/game-switcher",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/linuxenabled-commits/game-switcher.git"
+  }
+}

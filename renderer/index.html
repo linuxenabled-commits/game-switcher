@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https: file:; style-src 'self' 'unsafe-inline'; script-src 'self'; media-src 'self'">
+<title>Game Switcher</title>
+<link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="library.css">
+</head>
+<body>
+<div id="bg"></div>
+<div id="app">
+  <header class="top drag">
+    <div class="brand"><div class="logo"></div><span>Game Switcher</span></div>
+    <nav class="tabs nodrag" id="tabs"></nav>
+    <div class="search nodrag"><span>⌕</span><input id="q" placeholder="Search games…  ( / )" autocomplete="off"></div>
+    <div class="actions nodrag">
+      <button id="randomBtn" class="btn ib" title="Pick a random game">🎲</button>
+      <button id="miniBtn" class="btn ib" title="Mini now-playing widget">▣</button>
+      <button id="bpBtn" class="btn ib" title="Big-picture mode (F11)">⛶</button>
+      <button id="updBtn" class="btn ib" title="Check for game updates">⬇</button>
+      <button id="refresh" class="btn">⟳ <span id="refreshLbl">Refresh</span></button>
+      <button id="settingsBtn" class="btn ib" title="Settings">⚙</button>
+    </div>
+  </header>
+
+  <section id="view-library" class="view">
+    <div class="toolbar nodrag">
+      <nav id="chips" class="chips"></nav>
+      <div class="tools">
+        <select id="genreSel" title="Filter by genre / tag"></select>
+        <select id="sortSel" title="Sort">
+          <option value="smart">Smart order</option><option value="name">A – Z</option><option value="last">Recently played</option>
+          <option value="playtime">Most played</option><option value="size">Install size</option><option value="added">Date added</option>
+        </select>
+        <input id="sizeRange" type="range" min="130" max="260" step="2" title="Card size">
+        <div class="seg"><button id="vGrid" title="Grid">▦</button><button id="vList" title="List">☰</button></div>
+      </div>
+    </div>
+    <div id="scroll">
+      <section id="now"></section>
+      <main id="grid"></main>
+      <div id="empty" hidden>
+        <div class="big">🎮</div>
+        <div id="emptyTitle">No games found</div>
+        <small id="emptySub">Install something on Steam or Epic and it will show up here automatically.</small>
+      </div>
+    </div>
+  </section>
+  <section id="view-stats" class="view scrollview" hidden></section>
+  <section id="view-cleanup" class="view scrollview" hidden></section>
+  <footer id="foot"></footer>
+</div>
+
+<div id="scrim" hidden></div>
+<aside id="detail" class="nodrag"></aside>
+<aside id="drawer" class="nodrag"></aside>
+<div id="tour" hidden></div>
+
+<script src="common.js"></script>
+<script src="library.js"></script>
+<script src="detail.js"></script>
+<script src="settings.js"></script>
+<script src="stats.js"></script>
+<script src="nav.js"></script>
+</body>
+</html>
