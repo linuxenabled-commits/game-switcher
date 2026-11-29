@@ -87,6 +87,8 @@ function renderSettings() {
     h('div', { class: 'btnrow' },
       h('button', { class: 'btn sm', onclick: () => A('folder:add') }, '+ Watch a folder'),
       h('button', { class: 'btn sm', onclick: () => A('manual:add') }, '+ Add a game (.exe)')),
+    ...((S.ignored || []).length ? [h('h4', { text: 'Removed (not games)' }),
+      ...S.ignored.map(x => h('div', { class: 'listrow' }, h('span', { text: x.name }), h('button', { class: 'btn sm', onclick: () => A('game:unignore', x.id) }, 'Restore')))] : []),
     h('h4', { text: 'Open a launcher' }),
     h('div', { class: 'btnrow' }, ['steam', 'epic', 'discord'].map(n => h('button', { class: 'btn sm', onclick: () => A('launcher:open', n) }, n[0].toUpperCase() + n.slice(1)))),
     h('h4', { text: 'Export & share' }),

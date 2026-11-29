@@ -16,7 +16,7 @@ const SETTINGS = {
   watchFolders: [], onboarded: false,
 };
 const GAME = {
-  favorite: false, hidden: false, name: '', cover: '', status: '', notes: '',
+  favorite: false, hidden: false, ignored: false, ignoredName: '', name: '', cover: '', status: '', notes: '',
   tags: [], collections: [], closeBehavior: 'default', args: '', admin: false,
   powerPlan: false, gameMode: false, gpu: false, closeApps: '', preScript: '', postScript: '',
   lastPlayed: 0, playtime: 0, exePath: '',

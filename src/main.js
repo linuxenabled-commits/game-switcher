@@ -70,7 +70,8 @@ function snapshot() {
     };
   });
   return { games, collections: store.data().collections, settings: S(), refreshing: state.refreshing, updatedAt: state.updatedAt,
-    disk: state.disk, today: todayMinutes(), version: app.getVersion() };
+    disk: state.disk, today: todayMinutes(), version: app.getVersion(),
+    ignored: Object.entries(store.data().games).filter(([, d]) => d.ignored).map(([id, d]) => ({ id, name: d.ignoredName || id })) };
 }
 function send(channel, payload) {
   for (const w of [mainWin, trayWin, miniWin]) if (w && !w.isDestroyed()) w.webContents.send(channel, payload);
@@ -120,11 +121,20 @@ function computeDisk() {
   return out;
 }
 
+const NOT_GAMES = /wallpaper|steamworks common redistributables|^steam linux runtime/i;
 async function refreshGames(manual) {
   if (state.refreshing) return;
   state.refreshing = true; broadcast();
   try {
-    const { games, watchDirs, steamRoot } = await scanAll({ watchFolders: S().watchFolders, manualGames: store.data().manualGames });
+    const scan = await scanAll({ watchFolders: S().watchFolders, manualGames: store.data().manualGames });
+    const { watchDirs, steamRoot } = scan;
+    // Apps that are not games (wallpaper tools, Steam redistributables) and anything the user marked "not a game" never enter the library.
+    const games = scan.games.filter(g => {
+      const d = store.game(g.id);
+      if (d.ignored) return false;
+      if (g.source === 'steam' && (g.appid === '4056970' || NOT_GAMES.test(g.name))) return false;
+      return true;
+    });
     state.steamRoot = steamRoot;
     for (const g of games) {
       if (g.exe) {
@@ -549,6 +559,10 @@ ipcMain.on('ctx:game', (e, id) => {
   T.push({ type: 'separator' },
     { label: 'Favorite', type: 'checkbox', checked: d.favorite, click: () => patch({ favorite: !d.favorite }) },
     { label: 'Hide from library', type: 'checkbox', checked: d.hidden, click: () => patch({ hidden: !d.hidden }) },
+    { label: 'Not a game — remove from Game Switcher', click: () => {
+      store.patchGame(id, { ignored: true, ignoredName: g.name });
+      state.games = state.games.filter(x => x.id !== id); delete state.running[id]; broadcast(); updateJumpList();
+    } },
     { label: 'Status', submenu: STATUSES.map(([v, l]) => ({ label: l, type: 'radio', checked: d.status === v, click: () => patch({ status: v }) })) });
   const cols = store.data().collections;
   if (cols.length) T.push({ label: 'Collections', submenu: cols.map(c => ({ label: c.name, type: 'checkbox', checked: d.collections.includes(c.id),
@@ -649,6 +663,7 @@ ipcMain.handle('folder:add', async () => {
   if (r.canceled || !r.filePaths[0]) return;
   if (!S().watchFolders.includes(r.filePaths[0])) setSettings({ watchFolders: [...S().watchFolders, r.filePaths[0]] });
 });
+ipcMain.handle('game:unignore', async (_, id) => { store.patchGame(id, { ignored: false, ignoredName: '' }); await refreshGames(true); });
 ipcMain.handle('folder:remove', (_, p) => setSettings({ watchFolders: S().watchFolders.filter(f => f !== p) }));
 ipcMain.handle('export:library', async (_, fmt) => {
   const rows = snapshot().games.filter(g => !g.hidden);
