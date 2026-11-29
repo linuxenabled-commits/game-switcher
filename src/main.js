@@ -353,6 +353,7 @@ async function startGame(g) {
   const d = store.game(g.id), args = (d.args || '').trim();
   if (g.source === 'steam') { await shell.openExternal(args ? `steam://run/${g.appid}//${encodeURIComponent(args)}/` : `steam://rungameid/${g.appid}`); return; }
   if (g.source === 'epic') { await shell.openExternal(g.launchUrl); return; }
+  if (g.source === 'riot') { sys.spawnDetached(g.riotClient, [`--launch-product=${g.riotProduct}`, '--launch-patchline=live']); return; }
   if (!g.exe) throw new Error('no executable found for ' + g.name);
   if (d.admin) await sys.runAdmin(g.exe, args); else sys.spawnDetached(g.exe, splitArgs(args));
 }

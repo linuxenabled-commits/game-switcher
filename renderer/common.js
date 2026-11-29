@@ -50,7 +50,7 @@ function coverEl(g, small) {
   return d;
 }
 
-const SOURCE_LABEL = { steam: 'Steam', epic: 'Epic', gog: 'GOG', xbox: 'Xbox', ea: 'EA', ubisoft: 'Ubisoft', rockstar: 'Rockstar', itch: 'itch', folder: 'Folder', manual: 'Added' };
+const SOURCE_LABEL = { steam: 'Steam', epic: 'Epic', gog: 'GOG', xbox: 'Xbox', ea: 'EA', ubisoft: 'Ubisoft', rockstar: 'Rockstar', riot: 'Riot', itch: 'itch', folder: 'Folder', manual: 'Added' };
 const srcLabel = s => SOURCE_LABEL[s] || s;
 const STATUS_LABEL = { playing: 'Playing', backlog: 'Backlog', finished: 'Finished', dropped: 'Dropped' };
 

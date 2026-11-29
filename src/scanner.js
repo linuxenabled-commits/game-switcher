@@ -124,6 +124,38 @@ async function scanGog() {
   return { games: games.filter(g => g.exe), watchDirs: [] };
 }
 
+// ---------- Riot Games (League, VALORANT, TFT, ...) ----------
+// Riot keeps one product_settings.yaml per installed product; launching goes through the Riot Client.
+const RIOT_NAMES = { league_of_legends: 'League of Legends', valorant: 'VALORANT', teamfighttactics: 'Teamfight Tactics',
+  bacon: 'Legends of Runeterra', lion: '2XKO' };
+function scanRiot() {
+  const pd = process.env.ProgramData || 'C:\\ProgramData';
+  const meta = path.join(pd, 'Riot Games', 'Metadata');
+  const games = [];
+  let client = null;
+  try {
+    const j = JSON.parse(fs.readFileSync(path.join(pd, 'Riot Games', 'RiotClientInstalls.json'), 'utf8').replace(/^\uFEFF/, ''));
+    client = [j.rc_live, j.rc_default, ...Object.values(j.associated_client || {})].find(p => p && exists(path.normalize(p)));
+    if (client) client = path.normalize(client);
+  } catch { /* Riot not installed */ }
+  if (!client) return { games: [], watchDirs: [] };
+  for (const dirName of readdir(meta)) {
+    const m = dirName.match(/^(.+)\.live$/);   // skip PBE/preview patchlines
+    if (!m || !RIOT_NAMES[m[1]]) continue;
+    let yaml = ''; try { yaml = fs.readFileSync(path.join(meta, dirName, `${dirName}.product_settings.yaml`), 'utf8'); } catch { continue; }
+    const p = yaml.match(/^product_install_full_path:\s*"?([^"\r\n]+)"?/m);
+    if (!p) continue;
+    const dir = path.normalize(p[1].trim());
+    if (!exists(dir)) continue;
+    const exe = biggestExe(dir, 1);            // empty/stub folders (never fully installed) are skipped
+    if (!exe) continue;
+    let born = 0; try { born = fs.statSync(dir).birthtimeMs; } catch { /* ignore */ }
+    games.push({ id: 'riot:' + m[1], source: 'riot', name: RIOT_NAMES[m[1]], installDir: dir, exe, direct: true,
+      riotClient: client, riotProduct: m[1], sizeOnDisk: 0, needsUpdate: false, installedAt: born });
+  }
+  return { games, watchDirs: [] };
+}
+
 // ---------- generic "folder of game folders" scanner ----------
 function biggestExe(dir, depth = 2) {
   let best = null;
@@ -188,7 +220,7 @@ function scanCustom(folders, manual) {
 
 async function scanAll(opts = {}) {
   const [steam, gog] = [await scanSteam(), await scanGog()];
-  const parts = [steam, scanEpic(), gog, scanKnownFolders(), scanCustom(opts.watchFolders, opts.manualGames)];
+  const parts = [steam, scanEpic(), gog, scanRiot(), scanKnownFolders(), scanCustom(opts.watchFolders, opts.manualGames)];
   const byId = new Map();
   for (const g of parts.flatMap(p => p.games)) if (!byId.has(g.id)) byId.set(g.id, g);
   const games = [...byId.values()].sort((a, b) => a.name.localeCompare(b.name));
